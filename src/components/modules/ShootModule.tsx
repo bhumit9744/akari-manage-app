@@ -26,8 +26,12 @@ import { MobileBottomSheet } from '../mobile/MobileBottomSheet';
 
 export function ShootModule({
   initialShootId,
+  autoOpenAdd,
+  onHandledAutoOpen,
 }: {
   initialShootId?: string;
+  autoOpenAdd?: boolean;
+  onHandledAutoOpen?: () => void;
 }) {
   const {
     shoots,
@@ -44,7 +48,7 @@ export function ShootModule({
     return initialShootId ? shoots.find((s) => s.id === initialShootId) || null : null;
   });
 
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(Boolean(autoOpenAdd));
   const [editingShoot, setEditingShoot] = useState<Shoot | null>(null);
 
   // Form State
@@ -62,18 +66,6 @@ export function ShootModule({
     rawShotList: '360 Turntable Macro 120fps\nHero Reveal Profile Shot\nBehind The Scenes Audio',
     rawEquipmentList: 'Sony FX6 Cinema Camera\n24-70mm f/2.8 GM Lens\nAputure 600d Light Dome\nV-Mount Batteries & Charger',
   });
-
-  const getClient = (clientId: string) => {
-    return clients.find((c) => c.id === clientId);
-  };
-
-  const upcomingShoots = useMemo(() => {
-    return shoots.filter((s) => s.status !== 'Completed' && s.status !== 'Cancelled');
-  }, [shoots]);
-
-  const historyShoots = useMemo(() => {
-    return shoots.filter((s) => s.status === 'Completed' || s.status === 'Cancelled');
-  }, [shoots]);
 
   const handleOpenAdd = () => {
     setEditingShoot(null);
@@ -94,9 +86,28 @@ export function ShootModule({
     setIsCreateModalOpen(true);
   };
 
+  // Auto open schedule modal if requested
+  React.useEffect(() => {
+    if (autoOpenAdd) {
+      const timer = setTimeout(() => {
+        handleOpenAdd();
+        onHandledAutoOpen?.();
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [autoOpenAdd, onHandledAutoOpen]);
+
   const handleSaveShoot = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!shootForm.title.trim() || !shootForm.client_id) return;
+    if (!shootForm.title.trim()) {
+      alert('Please enter a shoot title.');
+      return;
+    }
+    const effectiveClientId = shootForm.client_id || (clients.length > 0 ? clients[0].id : '');
+    if (!effectiveClientId) {
+      alert('Please add a client before scheduling a shoot.');
+      return;
+    }
 
     const shotList: ShotItem[] = shootForm.rawShotList
       .split('\n')
@@ -118,7 +129,7 @@ export function ShootModule({
 
     if (editingShoot) {
       const updated = await updateShoot(editingShoot.id, {
-        client_id: shootForm.client_id,
+        client_id: effectiveClientId,
         title: shootForm.title,
         shoot_date: shootForm.shoot_date,
         start_time: shootForm.start_time,
@@ -134,7 +145,7 @@ export function ShootModule({
       }
     } else {
       await addShoot({
-        client_id: shootForm.client_id,
+        client_id: effectiveClientId,
         title: shootForm.title,
         shoot_date: shootForm.shoot_date,
         start_time: shootForm.start_time,
@@ -167,6 +178,18 @@ export function ShootModule({
       }
     }
   };
+
+  const getClient = (clientId: string) => {
+    return clients.find((c) => c.id === clientId);
+  };
+
+  const upcomingShoots = useMemo(() => {
+    return shoots.filter((s) => s.status === 'Planned' || s.status === 'Confirmed');
+  }, [shoots]);
+
+  const historyShoots = useMemo(() => {
+    return shoots.filter((s) => s.status === 'Completed' || s.status === 'Cancelled');
+  }, [shoots]);
 
   const activeSelectedShoot = useMemo(() => {
     if (!selectedShoot) return null;
@@ -230,7 +253,7 @@ export function ShootModule({
           <div className="p-8 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-center">
             <Video className="w-8 h-8 text-[var(--text-secondary)] mx-auto mb-2 opacity-50" />
             <p className="text-xs font-bold text-[var(--text-primary)]">No shoots found in this tab</p>
-            <p className="text-[11px] text-[var(--text-secondary)] mt-1">Tap "+ Schedule Shoot" to plan a new shoot.</p>
+            <p className="text-[11px] text-[var(--text-secondary)] mt-1">Tap &quot;+ Schedule Shoot&quot; to plan a new shoot.</p>
           </div>
         ) : (
           (activeTab === 'upcoming' ? upcomingShoots : historyShoots).map((shoot) => {
@@ -452,11 +475,15 @@ export function ShootModule({
               onChange={(e) => setShootForm({ ...shootForm, client_id: e.target.value })}
               className="w-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl px-3 py-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             >
-              {clients.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
+              {clients.length === 0 ? (
+                <option value="">No clients available — Add client first</option>
+              ) : (
+                clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.business_name})
+                  </option>
+                ))
+              )}
             </select>
           </div>
 

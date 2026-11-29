@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
 import { AkariStoreProvider } from "@/lib/data/storage";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -23,17 +24,23 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: "AKARI OS — Founder Edition",
   description: "Private smartphone agency management platform for Akari Studios",
+  applicationName: "AKARI OS",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Akari OS",
+    title: "AKARI OS",
+  },
+  formatDetection: {
+    telephone: false,
   },
   icons: {
     icon: [
+      { url: "/favicon.ico" },
       { url: "/favicon.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/favicon.svg", type: "image/svg+xml" },
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/logo.png", sizes: "512x512", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [
       { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
@@ -47,7 +54,10 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#080808",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#080808" },
+    { media: "(prefers-color-scheme: light)", color: "#F5F3EE" },
+  ],
 };
 
 export default function RootLayout({
@@ -83,7 +93,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)] overscroll-none select-none">
         <ThemeProvider>
-          <AkariStoreProvider>{children}</AkariStoreProvider>
+          <Suspense fallback={null}>
+            <AkariStoreProvider>{children}</AkariStoreProvider>
+          </Suspense>
         </ThemeProvider>
       </body>
     </html>

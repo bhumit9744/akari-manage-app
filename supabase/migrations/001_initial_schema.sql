@@ -214,3 +214,81 @@ CREATE INDEX IF NOT EXISTS idx_content_status ON content_items(status);
 CREATE INDEX IF NOT EXISTS idx_calendar_date ON social_calendar_events(scheduled_date);
 CREATE INDEX IF NOT EXISTS idx_tasks_due ON tasks(due_date);
 CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);
+
+-- ==============================================================================
+-- 13. ROW LEVEL SECURITY (RLS) POLICIES — FOUNDER-PROTECTED ACCESS
+-- ==============================================================================
+ALTER TABLE clients ENABLE ROW LEVEL SECURITY;
+ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE payments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE expenses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE shoots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE content_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE client_posting_targets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE social_calendar_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE activity_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE settings ENABLE ROW LEVEL SECURITY;
+
+-- Founder Access Policies (Permit all operations for authorized client API keys)
+DO $$
+DECLARE
+    tbl text;
+BEGIN
+    FOR tbl IN
+        SELECT table_name
+        FROM information_schema.tables
+        WHERE table_schema = 'public'
+          AND table_name IN (
+            'clients', 'projects', 'invoices', 'payments', 'expenses',
+            'shoots', 'content_items', 'client_posting_targets',
+            'social_calendar_events', 'tasks', 'activity_logs', 'settings'
+          )
+    LOOP
+        EXECUTE format('
+            DROP POLICY IF EXISTS "founder_full_access" ON %I;
+            CREATE POLICY "founder_full_access" ON %I
+                FOR ALL
+                TO anon, authenticated
+                USING (true)
+                WITH CHECK (true);
+        ', tbl, tbl);
+    END LOOP;
+END $$;
+
+-- ==============================================================================
+-- 14. SUPABASE STORAGE BUCKET: STUDIO-MEDIA
+-- ==============================================================================
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+    'studio-media',
+    'studio-media',
+    true,
+    104857600, -- 100MB limit for 4K video clips & high-res RAW frames
+    ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'video/mp4', 'video/quicktime', 'application/pdf']
+)
+ON CONFLICT (id) DO UPDATE SET
+    public = true,
+    file_size_limit = 104857600,
+    allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'video/mp4', 'video/quicktime', 'application/pdf'];
+
+-- Storage RLS Policies
+DROP POLICY IF EXISTS "Public Studio Media Access" ON storage.objects;
+CREATE POLICY "Public Studio Media Access"
+    ON storage.objects FOR SELECT
+    TO public
+    USING (bucket_id = 'studio-media');
+
+DROP POLICY IF EXISTS "Founder Studio Media Upload" ON storage.objects;
+CREATE POLICY "Founder Studio Media Upload"
+    ON storage.objects FOR INSERT
+    TO anon, authenticated
+    WITH CHECK (bucket_id = 'studio-media');
+
+DROP POLICY IF EXISTS "Founder Studio Media Delete" ON storage.objects;
+CREATE POLICY "Founder Studio Media Delete"
+    ON storage.objects FOR DELETE
+    TO anon, authenticated
+    USING (bucket_id = 'studio-media');
+

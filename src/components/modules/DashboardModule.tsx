@@ -59,22 +59,12 @@ export function DashboardModule({
 
   const { theme } = useTheme();
 
-  const [greeting, setGreeting] = useState<string>('Good afternoon,');
-  const [dayName, setDayName] = useState<string>('SAT');
-  const [dayNum, setDayNum] = useState<string>('29');
-  const [monthName, setMonthName] = useState<string>('NOV');
-
-  React.useEffect(() => {
-    const now = new Date();
-    const hr = now.getHours();
-    if (hr < 12) setGreeting('Good morning,');
-    else if (hr < 17) setGreeting('Good afternoon,');
-    else setGreeting('Good evening,');
-
-    setDayName(now.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase());
-    setDayNum(now.getDate().toString());
-    setMonthName(now.toLocaleDateString('en-US', { month: 'short' }).toUpperCase());
-  }, []);
+  const now = new Date();
+  const hr = now.getHours();
+  const greeting = hr < 12 ? 'Good morning,' : hr < 17 ? 'Good afternoon,' : 'Good evening,';
+  const dayName = now.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+  const dayNum = now.getDate().toString();
+  const monthName = now.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
 
   const getClient = (clientId?: string) => {
     return clients.find((c) => c.id === clientId);
@@ -519,6 +509,10 @@ export function DashboardModule({
               <img
                 src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=600&auto=format&fit=crop&q=80"
                 alt="Cinema Camera"
+                loading="lazy"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = '/logo.png';
+                }}
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
@@ -714,6 +708,10 @@ export function DashboardModule({
                     <img
                       src={reel.media_url || 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=500&auto=format&fit=crop&q=80'}
                       alt={reel.title}
+                      loading="lazy"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = '/logo.png';
+                      }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />

@@ -31,9 +31,14 @@ export function MobileBottomNav({
   ];
 
   const handleTabClick = (id: MainNavTab) => {
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate(10);
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(10);
+      }
+    } catch {
+      // Safe fallback if vibration is blocked or unsupported
     }
+
     if (id === 'more') {
       onOpenMore();
     } else {
@@ -59,7 +64,7 @@ export function MobileBottomNav({
               key={item.id}
               type="button"
               onClick={() => handleTabClick(item.id)}
-              className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all duration-200 select-none ${
+              className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-2xl cursor-pointer touch-manipulation active:scale-95 transition-all duration-200 select-none ${
                 isActive
                   ? 'text-[#B72B25] font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'

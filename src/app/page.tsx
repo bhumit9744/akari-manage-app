@@ -31,6 +31,7 @@ function AkariAppContent() {
   // Deep linking between modules (e.g. tap shoot in dashboard -> open ShootModule with that shoot)
   const [activeShootId, setActiveShootId] = useState<string | undefined>();
   const [activeContentId, setActiveContentId] = useState<string | undefined>();
+  const [autoOpenModal, setAutoOpenModal] = useState<string | null>(null);
 
   const handleSelectBottomTab = (tab: MainNavTab) => {
     setCurrentModule(tab);
@@ -51,11 +52,22 @@ function AkariAppContent() {
   };
 
   const handleQuickAddAction = (action: 'client' | 'shoot' | 'content' | 'invoice' | 'task') => {
-    if (action === 'client') setCurrentModule('clients');
-    else if (action === 'shoot') setCurrentModule('shoots');
-    else if (action === 'content') setCurrentModule('content');
-    else if (action === 'invoice') setCurrentModule('finance');
-    else if (action === 'task') setCurrentModule('tasks');
+    if (action === 'client') {
+      setCurrentModule('clients');
+      setAutoOpenModal('add-client');
+    } else if (action === 'shoot') {
+      setCurrentModule('shoots');
+      setAutoOpenModal('add-shoot');
+    } else if (action === 'content') {
+      setCurrentModule('content');
+      setAutoOpenModal('add-content');
+    } else if (action === 'invoice') {
+      setCurrentModule('finance');
+      setAutoOpenModal('add-invoice');
+    } else if (action === 'task') {
+      setCurrentModule('tasks');
+      setAutoOpenModal('add-task');
+    }
   };
 
   // Module Titles for Header
@@ -147,21 +159,40 @@ function AkariAppContent() {
           <ClientsModule
             onSelectShoot={handleSelectShoot}
             onSelectContent={handleSelectContent}
+            autoOpenAdd={autoOpenModal === 'add-client'}
+            onHandledAutoOpen={() => setAutoOpenModal(null)}
           />
         )}
 
         {currentModule === 'calendar' && (
-          <SocialCalendarModule onSelectContent={handleSelectContent} />
+          <SocialCalendarModule
+            onSelectContent={handleSelectContent}
+            autoOpenAdd={autoOpenModal === 'add-post'}
+            onHandledAutoOpen={() => setAutoOpenModal(null)}
+          />
         )}
 
         {currentModule === 'content' && (
-          <ContentStudioModule initialContentId={activeContentId} />
+          <ContentStudioModule
+            initialContentId={activeContentId}
+            autoOpenAdd={autoOpenModal === 'add-content'}
+            onHandledAutoOpen={() => setAutoOpenModal(null)}
+          />
         )}
 
-        {currentModule === 'finance' && <FinanceModule />}
+        {currentModule === 'finance' && (
+          <FinanceModule
+            autoOpenAdd={autoOpenModal === 'add-invoice'}
+            onHandledAutoOpen={() => setAutoOpenModal(null)}
+          />
+        )}
 
         {currentModule === 'shoots' && (
-          <ShootModule initialShootId={activeShootId} />
+          <ShootModule
+            initialShootId={activeShootId}
+            autoOpenAdd={autoOpenModal === 'add-shoot'}
+            onHandledAutoOpen={() => setAutoOpenModal(null)}
+          />
         )}
 
         {currentModule === 'buffer' && (
@@ -171,7 +202,12 @@ function AkariAppContent() {
           />
         )}
 
-        {currentModule === 'tasks' && <TasksModule />}
+        {currentModule === 'tasks' && (
+          <TasksModule
+            autoOpenAdd={autoOpenModal === 'add-task'}
+            onHandledAutoOpen={() => setAutoOpenModal(null)}
+          />
+        )}
 
         {currentModule === 'analytics' && <AnalyticsModule />}
 

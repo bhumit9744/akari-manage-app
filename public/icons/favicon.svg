@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141416" />
+      <stop offset="100%" stop-color="#080808" />
+    </linearGradient>
+    <filter id="brushShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#B72B25" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded Squircle Dark Container -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" stroke="#272727" stroke-width="6" />
+
+  <!-- Enso Circle Brush Mark (White/Silver with Japanese Zen openness) -->
+  <path d="M 270 115 
+           A 145 145 0 1 0 380 340 
+           A 135 135 0 0 0 365 175" 
+        fill="none" 
+        stroke="#E6E4DD" 
+        stroke-width="26" 
+        stroke-linecap="round" 
+        stroke-dasharray="800" 
+        stroke-dashoffset="12"
+        opacity="0.92" />
+  
+  <path d="M 285 125 
+           A 138 138 0 0 0 150 250 
+           A 138 138 0 0 0 310 380" 
+        fill="none" 
+        stroke="#FFFFFF" 
+        stroke-width="12" 
+        stroke-linecap="round" 
+        opacity="0.5" />
+
+  <!-- Crimson Red Japanese Calligraphy Brush Mark "A" -->
+  <g filter="url(#brushShadow)">
+    <!-- Left Leg of A -->
+    <path d="M 272 105 
+             L 135 390 
+             Q 148 395 162 380 
+             L 260 170 
+             Z" 
+          fill="#B72B25" />
+
+    <!-- Right Bold Downstroke Leg of A (dynamic brush sweep) -->
+    <path d="M 264 105 
+             L 378 410 
+             Q 360 415 342 388 
+             L 272 165 
+             Z" 
+          fill="#C8332C" />
+
+    <!-- Crossbar of A (Horizontal brush slash with distressed energy) -->
+    <path d="M 170 270 
+             C 230 258, 305 264, 385 248 
+             C 382 260, 368 266, 335 272 
+             C 275 282, 215 278, 170 270 Z" 
+          fill="#B72B25" />
+
+    <!-- Distressed Japanese Ink Splash Accents -->
+    <path d="M 160 262 L 138 275 L 175 273 Z" fill="#B72B25" />
+    <path d="M 370 248 L 405 244 L 382 258 Z" fill="#B72B25" />
+  </g>
+
+  <!-- AKARI OS Subtitle Typography -->
+  <text x="256" y="445" 
+        font-family="'Geist', 'Inter', -apple-system, sans-serif" 
+        font-size="34" 
+        font-weight="900" 
+        letter-spacing="10" 
+        text-anchor="middle" 
+        fill="#F5F5F5">AKARI <tspan fill="#B72B25">OS</tspan></text>
+</svg>

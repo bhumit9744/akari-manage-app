@@ -31,9 +31,13 @@ import { MobileBottomSheet } from '../mobile/MobileBottomSheet';
 export function ClientsModule({
   onSelectShoot,
   onSelectContent,
+  autoOpenAdd,
+  onHandledAutoOpen,
 }: {
   onSelectShoot?: (id: string) => void;
   onSelectContent?: (id: string) => void;
+  autoOpenAdd?: boolean;
+  onHandledAutoOpen?: () => void;
 }) {
   const {
     clients,
@@ -56,8 +60,9 @@ export function ClientsModule({
   const [profileTab, setProfileTab] = useState<'overview' | 'projects' | 'payments' | 'shoots' | 'content' | 'tasks'>('overview');
 
   // Edit / Add Modal state
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(Boolean(autoOpenAdd));
   const [editingClient, setEditingClient] = useState<Client | null>(null);
+
   const [formData, setFormData] = useState({
     name: '',
     business_name: '',
@@ -76,20 +81,6 @@ export function ClientsModule({
     brand_logo: '✨',
     brand_color: '#9274FF',
   });
-
-  // Filtered clients
-  const filteredClients = useMemo(() => {
-    return clients.filter((client) => {
-      const matchesSearch =
-        client.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        client.business_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        client.contact_person.toLowerCase().includes(searchQuery.toLowerCase());
-
-      const matchesStatus = selectedStatus === 'All' || client.status === selectedStatus;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [clients, searchQuery, selectedStatus]);
 
   const handleOpenAdd = () => {
     setEditingClient(null);
@@ -113,6 +104,31 @@ export function ClientsModule({
     });
     setIsFormOpen(true);
   };
+
+  // Auto-open add modal if requested
+  React.useEffect(() => {
+    if (autoOpenAdd) {
+      const timer = setTimeout(() => {
+        handleOpenAdd();
+        onHandledAutoOpen?.();
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [autoOpenAdd, onHandledAutoOpen]);
+
+  // Filtered clients
+  const filteredClients = useMemo(() => {
+    return clients.filter((client) => {
+      const matchesSearch =
+        client.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        client.business_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        client.contact_person.toLowerCase().includes(searchQuery.toLowerCase());
+
+      const matchesStatus = selectedStatus === 'All' || client.status === selectedStatus;
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [clients, searchQuery, selectedStatus]);
 
   const handleOpenEdit = (client: Client) => {
     setEditingClient(client);
@@ -139,7 +155,14 @@ export function ClientsModule({
 
   const handleSaveForm = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.business_name.trim()) return;
+    if (!formData.name.trim()) {
+      alert('Please enter a client or brand name.');
+      return;
+    }
+    if (!formData.business_name.trim()) {
+      alert('Please enter the registered company or entity name.');
+      return;
+    }
 
     const servicesArray = formData.services
       .split(',')
@@ -402,7 +425,7 @@ export function ClientsModule({
               ].map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setProfileTab(tab.id as any)}
+                  onClick={() => setProfileTab(tab.id as typeof profileTab)}
                   className={`pb-2 px-2.5 text-xs font-bold whitespace-nowrap transition-all border-b-2 -mb-[2px] ${
                     profileTab === tab.id
                       ? 'border-[var(--accent-primary)] text-[var(--accent-primary)]'

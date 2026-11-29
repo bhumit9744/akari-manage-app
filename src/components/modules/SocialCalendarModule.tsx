@@ -23,8 +23,12 @@ import { MobileBottomSheet } from '../mobile/MobileBottomSheet';
 
 export function SocialCalendarModule({
   onSelectContent,
+  autoOpenAdd,
+  onHandledAutoOpen,
 }: {
   onSelectContent?: (contentId: string) => void;
+  autoOpenAdd?: boolean;
+  onHandledAutoOpen?: () => void;
 }) {
   const {
     socialEvents,
@@ -36,16 +40,10 @@ export function SocialCalendarModule({
     deleteCalendarEvent,
   } = useAkariStore();
 
-  const [currentDate, setCurrentDate] = useState(() => new Date('2026-11-29T12:00:00Z'));
+  const [currentDate, setCurrentDate] = useState(() => new Date());
   const [calendarView, setCalendarView] = useState<'month' | 'agenda'>('month');
-  const [selectedDateStr, setSelectedDateStr] = useState<string>('2026-11-29');
+  const [selectedDateStr, setSelectedDateStr] = useState<string>(() => new Date().toISOString().split('T')[0]);
   const [selectedClientId, setSelectedClientId] = useState<string>('All');
-
-  React.useEffect(() => {
-    const now = new Date();
-    setCurrentDate(now);
-    setSelectedDateStr(now.toISOString().split('T')[0]);
-  }, []);
 
   // Modals
   const [selectedEvent, setSelectedEvent] = useState<SocialCalendarEvent | null>(null);
@@ -57,10 +55,34 @@ export function SocialCalendarModule({
     title: '',
     platform: 'Instagram' as PlatformType,
     content_type: 'Reel' as ContentType,
-    scheduled_date: selectedDateStr,
+    scheduled_date: new Date().toISOString().split('T')[0],
     scheduled_time: '19:00',
     content_id: '',
   });
+
+  const handleOpenAddOnDate = (dateStr?: string) => {
+    setEventForm({
+      client_id: clients[0]?.id || '',
+      title: '',
+      platform: 'Instagram',
+      content_type: 'Reel',
+      scheduled_date: dateStr || selectedDateStr,
+      scheduled_time: '19:00',
+      content_id: '',
+    });
+    setIsAddModalOpen(true);
+  };
+
+  // Auto open schedule modal if requested
+  React.useEffect(() => {
+    if (autoOpenAdd) {
+      const timer = setTimeout(() => {
+        handleOpenAddOnDate();
+        onHandledAutoOpen?.();
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [autoOpenAdd, onHandledAutoOpen]);
 
   const getClient = (clientId: string) => {
     return clients.find((c) => c.id === clientId);
@@ -118,25 +140,21 @@ export function SocialCalendarModule({
     setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
   };
 
-  const handleOpenAddOnDate = (dateStr?: string) => {
-    setEventForm({
-      client_id: clients[0]?.id || '',
-      title: '',
-      platform: 'Instagram',
-      content_type: 'Reel',
-      scheduled_date: dateStr || selectedDateStr,
-      scheduled_time: '19:00',
-      content_id: '',
-    });
-    setIsAddModalOpen(true);
-  };
-
   const handleSaveEvent = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!eventForm.title.trim() || !eventForm.client_id) return;
+    if (!eventForm.title.trim()) {
+      alert('Please enter a post or event title.');
+      return;
+    }
+    const effectiveClientId = eventForm.client_id || (clients.length > 0 ? clients[0].id : '');
+    if (!effectiveClientId) {
+      alert('Please add a client before scheduling a post.');
+      return;
+    }
 
     await addCalendarEvent({
       ...eventForm,
+      client_id: effectiveClientId,
       status: 'Scheduled',
     });
 
@@ -469,7 +487,7 @@ export function SocialCalendarModule({
 
             {/* Note on manual tracking */}
             <div className="p-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] text-[var(--text-secondary)]">
-              Manual Tracking: When you publish via the Instagram app, tap "Mark as Posted" below to stamp the live record into Akari OS.
+              Manual Tracking: When you publish via the Instagram app, tap &quot;Mark as Posted&quot; below to stamp the live record into Akari OS.
             </div>
 
             {/* Actions */}
@@ -530,11 +548,15 @@ export function SocialCalendarModule({
               onChange={(e) => setEventForm({ ...eventForm, client_id: e.target.value })}
               className="w-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl px-3 py-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             >
-              {clients.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
+              {clients.length === 0 ? (
+                <option value="">No clients available — Add client first</option>
+              ) : (
+                clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.business_name})
+                  </option>
+                ))
+              )}
             </select>
           </div>
 

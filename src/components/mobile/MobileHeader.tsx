@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Bell, Sun, Moon } from 'lucide-react';
+import { Bell, Sun, Moon, Plus } from 'lucide-react';
 import { useAkariStore } from '@/lib/data/storage';
 import { useTheme } from '@/context/ThemeContext';
 
@@ -84,13 +84,15 @@ export function MobileHeader({
           </div>
         )}
 
-        {/* Right: Segmented Theme Toggle Pill + Notification Bell */}
-        <div className="flex items-center gap-2.5">
+        {/* Right: Segmented Theme Toggle Pill + Quick Add (+) + Notification Bell */}
+        <div className="flex items-center gap-2">
           {/* Dual Sun/Moon Capsule Segmented Control (Mockup accurate) */}
-          <div
+          <button
+            type="button"
             onClick={toggleTheme}
-            className="flex items-center p-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-strong)] cursor-pointer select-none shadow-inner transition-colors"
+            className="flex items-center p-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-strong)] cursor-pointer select-none shadow-inner transition-colors touch-manipulation active:scale-95"
             title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           >
             {/* Sun Option */}
             <div
@@ -113,16 +115,28 @@ export function MobileHeader({
             >
               <Moon className="w-3.5 h-3.5" />
             </div>
-          </div>
+          </button>
+
+          {/* Quick Create Plus (+) Button (Mockup accurate) */}
+          <button
+            type="button"
+            onClick={onOpenQuickAdd}
+            className="w-8 h-8 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition-all shadow-sm cursor-pointer touch-manipulation"
+            aria-label="Quick Create"
+            title="Quick Create"
+          >
+            <Plus className="w-4 h-4 text-[var(--text-primary)] stroke-[2.2]" />
+          </button>
 
           {/* Notifications Bell with Red Badge */}
           <button
             type="button"
             onClick={onOpenNotifications}
-            className="relative w-8 h-8 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition-all shadow-sm"
+            className="relative w-8 h-8 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition-all shadow-sm cursor-pointer touch-manipulation"
             aria-label="Alerts"
+            title="Notifications & Alerts"
           >
-            <Bell className="w-4 h-4" />
+            <Bell className="w-4 h-4 stroke-[2]" />
             {alertCount > 0 && (
               <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#B72B25] text-[9px] font-bold text-white flex items-center justify-center ring-2 ring-[var(--bg-app)]">
                 {alertCount}

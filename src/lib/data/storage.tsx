@@ -34,7 +34,22 @@ import {
 } from './seedData';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 
-const STORAGE_KEY = 'akari_os_clean_v2';
+const STORAGE_KEY = 'akari_os_v2_app';
+
+const initialDefaultState: AkariStoreState = {
+  clients: initialClients,
+  projects: initialProjects,
+  invoices: initialInvoices,
+  payments: initialPayments,
+  expenses: initialExpenses,
+  shoots: initialShoots,
+  contentItems: initialContentItems,
+  postingTargets: initialPostingTargets,
+  socialEvents: initialSocialEvents,
+  tasks: initialTasks,
+  activityLogs: initialActivityLogs,
+  settings: initialSettings,
+};
 
 const initialCleanState: AkariStoreState = {
   clients: [],
@@ -48,20 +63,7 @@ const initialCleanState: AkariStoreState = {
   socialEvents: [],
   tasks: [],
   activityLogs: [],
-  settings: {
-    id: 'settings-1',
-    agency_name: 'Akari Studios',
-    founder_name: 'Bhumit',
-    founder_email: 'founder@akaristudios.com',
-    founder_phone: '+91 98765 43210',
-    edition: 'Founder Edition',
-    currency: 'INR',
-    timezone: 'Asia/Kolkata',
-    default_tax_rate: 18,
-    notification_reminders: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
+  settings: initialSettings,
 };
 
 interface AkariStoreState {
@@ -158,33 +160,36 @@ function generateId(): string {
 }
 
 export function AkariStoreProvider({ children }: { children: React.ReactNode }) {
-  const [data, setData] = useState<AkariStoreState>(initialCleanState);
-
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  // Initialize from LocalStorage or Supabase
-  useEffect(() => {
-    setMounted(true);
-    try {
-      if (typeof window !== 'undefined') {
+  const [data, setData] = useState<AkariStoreState>(() => {
+    if (typeof window !== 'undefined') {
+      try {
         const cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
-          const parsed = JSON.parse(cached);
-          setData((prev) => ({
-            ...prev,
-            ...parsed,
-          }));
+          return JSON.parse(cached);
         } else {
-          // Store clean initial state (no mock data)
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(initialCleanState));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initialDefaultState));
+          return initialDefaultState;
         }
+      } catch {
+        return initialDefaultState;
       }
-    } catch (e) {
-      console.warn('LocalStorage error:', e);
-    } finally {
-      setIsLoaded(true);
     }
+    return initialDefaultState;
+  });
+
+  const [isLoaded, setIsLoaded] = useState(true);
+
+  // Synchronize on storage events if multiple tabs open
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          setData(JSON.parse(e.newValue));
+        } catch {}
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
   // Save to LocalStorage whenever data changes
@@ -751,23 +756,6 @@ export function AkariStoreProvider({ children }: { children: React.ReactNode }) 
   // REALTIME CALCULATIONS & METRICS (NO FABRICATION)
   // ----------------------------------------------------
   const metrics = useMemo(() => {
-    if (!mounted) {
-      return {
-        monthlyRevenue: 0,
-        totalCollected: 0,
-        pendingPayments: 0,
-        monthlyExpenses: 0,
-        netProfit: 0,
-        activeClientsCount: data.clients.filter((c) => c.status === 'Active').length,
-        activeProjectsCount: data.projects.filter((p) => p.status === 'Active').length,
-        upcomingShootsCount: data.shoots.filter((s) => s.status !== 'Completed' && s.status !== 'Cancelled').length,
-        reelsScheduledCount: data.contentItems.filter((c) => c.status === 'SCHEDULED').length,
-        reelsPostedCount: data.contentItems.filter((c) => c.status === 'POSTED').length,
-        reelsAwaitingApprovalCount: data.contentItems.filter((c) => c.status === 'REVIEW').length,
-        reelBufferMetrics: [],
-      };
-    }
-
     // 1. Finance calculations
     // Monthly revenue: total sum of invoices issued this month
     // Total collected: sum of payments recorded this month

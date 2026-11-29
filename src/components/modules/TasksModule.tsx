@@ -21,19 +21,31 @@ import { Task, TaskPriority, TaskCategory, TaskStatus } from '@/types/database';
 import { formatDate } from '@/lib/utils/formatters';
 import { MobileBottomSheet } from '../mobile/MobileBottomSheet';
 
-export function TasksModule() {
+export function TasksModule({
+  autoOpenAdd,
+  onHandledAutoOpen,
+}: {
+  autoOpenAdd?: boolean;
+  onHandledAutoOpen?: () => void;
+} = {}) {
   const { tasks, clients, addTask, toggleTaskStatus, deleteTask } = useAkariStore();
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'my_day' | 'in_progress' | 'completed'>('all');
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [todayStr] = useState<string>(() => new Date().toISOString().split('T')[0]);
 
-  const [todayStr, setTodayStr] = useState<string>('2026-11-29');
-
+  // Auto open add modal if requested
   React.useEffect(() => {
-    setTodayStr(new Date().toISOString().split('T')[0]);
-  }, []);
+    if (autoOpenAdd) {
+      const timer = setTimeout(() => {
+        setIsAddModalOpen(true);
+        onHandledAutoOpen?.();
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [autoOpenAdd, onHandledAutoOpen]);
 
   const [taskForm, setTaskForm] = useState({
     title: '',
@@ -69,7 +81,10 @@ export function TasksModule() {
 
   const handleSaveTask = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!taskForm.title.trim()) return;
+    if (!taskForm.title.trim()) {
+      alert('Please enter a task title.');
+      return;
+    }
 
     await addTask({
       title: taskForm.title,

@@ -22,7 +22,13 @@ import { Invoice, Payment, Expense, ExpenseCategory, PaymentMethod } from '@/typ
 import { formatINR, formatCompactINR, formatDate } from '@/lib/utils/formatters';
 import { MobileBottomSheet } from '../mobile/MobileBottomSheet';
 
-export function FinanceModule() {
+export function FinanceModule({
+  autoOpenAdd,
+  onHandledAutoOpen,
+}: {
+  autoOpenAdd?: boolean;
+  onHandledAutoOpen?: () => void;
+} = {}) {
   const {
     invoices,
     payments,
@@ -40,22 +46,33 @@ export function FinanceModule() {
   const [searchQuery, setSearchQuery] = useState('');
 
   // Modals state
-  const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
+  const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(Boolean(autoOpenAdd));
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
+
+  // Auto open invoice modal if requested
+  React.useEffect(() => {
+    if (autoOpenAdd) {
+      const timer = setTimeout(() => {
+        setIsInvoiceModalOpen(true);
+        onHandledAutoOpen?.();
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [autoOpenAdd, onHandledAutoOpen]);
 
   // Selected invoice for payment
   const [selectedInvoiceForPayment, setSelectedInvoiceForPayment] = useState<Invoice | null>(null);
 
   // Form states
-  const [invoiceForm, setInvoiceForm] = useState({
+  const [invoiceForm, setInvoiceForm] = useState(() => ({
     client_id: clients[0]?.id || '',
     invoice_number: 'AKARI-2026-105',
     amount: 150000,
     issue_date: '2026-11-29',
     due_date: '2026-12-14',
     notes: '',
-  });
+  }));
 
   const [paymentForm, setPaymentForm] = useState({
     amount: 0,
@@ -128,9 +145,18 @@ export function FinanceModule() {
 
   const handleSaveInvoice = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!invoiceForm.client_id || invoiceForm.amount <= 0) return;
+    const effectiveClientId = invoiceForm.client_id || (clients.length > 0 ? clients[0].id : '');
+    if (!effectiveClientId) {
+      alert('Please add at least one client to your roster before issuing an invoice.');
+      return;
+    }
+    if (!invoiceForm.amount || Number(invoiceForm.amount) <= 0) {
+      alert('Please enter a valid invoice amount.');
+      return;
+    }
     await addInvoice({
       ...invoiceForm,
+      client_id: effectiveClientId,
       amount: Number(invoiceForm.amount),
     });
     setIsInvoiceModalOpen(false);
@@ -139,7 +165,11 @@ export function FinanceModule() {
   // Rule: Never automatically mark an invoice as paid without recording a payment
   const handleSavePayment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedInvoiceForPayment || paymentForm.amount <= 0) return;
+    if (!selectedInvoiceForPayment) return;
+    if (!paymentForm.amount || Number(paymentForm.amount) <= 0) {
+      alert('Please enter a valid payment amount.');
+      return;
+    }
 
     await recordPayment({
       invoice_id: selectedInvoiceForPayment.id,
@@ -156,7 +186,14 @@ export function FinanceModule() {
 
   const handleSaveExpense = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!expenseForm.title || expenseForm.amount <= 0) return;
+    if (!expenseForm.title.trim()) {
+      alert('Please enter an expense title.');
+      return;
+    }
+    if (!expenseForm.amount || Number(expenseForm.amount) <= 0) {
+      alert('Please enter a valid expense amount.');
+      return;
+    }
 
     await addExpense({
       ...expenseForm,
@@ -314,7 +351,7 @@ export function FinanceModule() {
               <div className="p-8 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-center">
                 <FileText className="w-8 h-8 text-[var(--text-secondary)] mx-auto mb-2 opacity-50" />
                 <p className="text-xs font-bold text-[var(--text-primary)]">No invoices found</p>
-                <p className="text-[11px] text-[var(--text-secondary)] mt-1">Tap "+ Invoice" above to create an invoice.</p>
+                <p className="text-[11px] text-[var(--text-secondary)] mt-1">Tap &quot;+ Invoice&quot; above to create an invoice.</p>
               </div>
             ) : (
               filteredInvoices.map((inv) => {
@@ -542,11 +579,15 @@ export function FinanceModule() {
               onChange={(e) => setInvoiceForm({ ...invoiceForm, client_id: e.target.value })}
               className="w-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl px-3 py-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             >
-              {clients.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
+              {clients.length === 0 ? (
+                <option value="">No clients available — Add client first</option>
+              ) : (
+                clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.business_name})
+                  </option>
+                ))
+              )}
             </select>
           </div>
 

@@ -40,8 +40,12 @@ const WORKFLOW_STAGES: { status: ContentStatus; label: string; color: string }[]
 
 export function ContentStudioModule({
   initialContentId,
+  autoOpenAdd,
+  onHandledAutoOpen,
 }: {
   initialContentId?: string;
+  autoOpenAdd?: boolean;
+  onHandledAutoOpen?: () => void;
 }) {
   const {
     contentItems,
@@ -60,7 +64,7 @@ export function ContentStudioModule({
   const [selectedItem, setSelectedItem] = useState<ContentItem | null>(() => {
     return initialContentId ? contentItems.find((c) => c.id === initialContentId) || null : null;
   });
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(Boolean(autoOpenAdd));
   const [copiedCaption, setCopiedCaption] = useState(false);
 
   // Form State
@@ -78,8 +82,41 @@ export function ContentStudioModule({
     approval_deadline: '',
     scheduled_date: '',
     scheduled_time: '19:00',
+    media_url: '',
     notes: '',
   });
+
+  const handleOpenAdd = () => {
+    setContentForm({
+      client_id: clients[0]?.id || '',
+      title: '',
+      description: '',
+      content_type: 'Reel',
+      platform: 'Instagram',
+      status: 'IDEA',
+      caption: '',
+      hashtags: '#AkariStudios #ReelProduction',
+      shoot_date: '',
+      editing_deadline: '',
+      approval_deadline: '',
+      scheduled_date: '',
+      scheduled_time: '19:00',
+      media_url: '',
+      notes: '',
+    });
+    setIsAddModalOpen(true);
+  };
+
+  // Auto open add modal if requested
+  React.useEffect(() => {
+    if (autoOpenAdd) {
+      const timer = setTimeout(() => {
+        handleOpenAdd();
+        onHandledAutoOpen?.();
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [autoOpenAdd, onHandledAutoOpen]);
 
   const getClient = (clientId: string) => {
     return clients.find((c) => c.id === clientId);
@@ -129,32 +166,22 @@ export function ContentStudioModule({
     }
   };
 
-  const handleOpenAdd = () => {
-    setContentForm({
-      client_id: clients[0]?.id || '',
-      title: '',
-      description: '',
-      content_type: 'Reel',
-      platform: 'Instagram',
-      status: 'IDEA',
-      caption: '',
-      hashtags: '#AkariStudios #ReelProduction',
-      shoot_date: '',
-      editing_deadline: '',
-      approval_deadline: '',
-      scheduled_date: '',
-      scheduled_time: '19:00',
-      notes: '',
-    });
-    setIsAddModalOpen(true);
-  };
-
   const handleSaveContent = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!contentForm.title.trim() || !contentForm.client_id) return;
+    if (!contentForm.title.trim()) {
+      alert('Please enter a content or reel title.');
+      return;
+    }
+    const effectiveClientId = contentForm.client_id || (clients.length > 0 ? clients[0].id : '');
+    if (!effectiveClientId) {
+      alert('Please add a client before creating content.');
+      return;
+    }
 
     await addContentItem({
       ...contentForm,
+      client_id: effectiveClientId,
+      media_url: contentForm.media_url || undefined,
       shoot_date: contentForm.shoot_date || undefined,
       editing_deadline: contentForm.editing_deadline || undefined,
       approval_deadline: contentForm.approval_deadline || undefined,
@@ -280,7 +307,7 @@ export function ContentStudioModule({
           <div className="p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-center">
             <Film className="w-8 h-8 text-[var(--text-secondary)] mx-auto mb-2 opacity-50" />
             <p className="text-xs font-semibold text-[var(--text-primary)]">No content in this stage</p>
-            <p className="text-[11px] text-[var(--text-secondary)] mt-1">Tap "+ New Reel" to start an idea.</p>
+            <p className="text-[11px] text-[var(--text-secondary)] mt-1">Tap &quot;+ New Reel&quot; to start an idea.</p>
           </div>
         ) : (
           filteredItems.map((item) => {
@@ -400,19 +427,30 @@ export function ContentStudioModule({
               </div>
             </div>
 
-            {/* Video Preview Asset */}
+            {/* Video / Photo Preview Asset */}
             {activeSelectedItem.media_url && (
-              <div className="p-3.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2">
-                <span className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block">
-                  Produced Video Asset
+              <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2 shadow-sm">
+                <span className="text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-wider block">
+                  Produced Media Asset
                 </span>
                 <div className="overflow-hidden rounded-xl bg-black border border-[var(--border-subtle)] flex items-center justify-center max-h-72">
-                  <video
-                    src={activeSelectedItem.media_url}
-                    controls
-                    playsInline
-                    className="w-full max-h-72 object-contain rounded-xl"
-                  />
+                  {activeSelectedItem.media_url.endsWith('.mp4') || activeSelectedItem.media_url.endsWith('.webm') ? (
+                    <video
+                      src={activeSelectedItem.media_url}
+                      controls
+                      playsInline
+                      className="w-full max-h-72 object-contain rounded-xl"
+                    />
+                  ) : (
+                    <img
+                      src={activeSelectedItem.media_url}
+                      alt={activeSelectedItem.title}
+                      className="w-full max-h-72 object-cover rounded-xl"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = '/logo.png';
+                      }}
+                    />
+                  )}
                 </div>
               </div>
             )}
@@ -512,11 +550,15 @@ export function ContentStudioModule({
               onChange={(e) => setContentForm({ ...contentForm, client_id: e.target.value })}
               className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[#9274FF] focus:outline-none"
             >
-              {clients.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
+              {clients.length === 0 ? (
+                <option value="">No clients available — Add client first</option>
+              ) : (
+                clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.business_name})
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
@@ -606,6 +648,17 @@ export function ContentStudioModule({
               value={contentForm.hashtags}
               onChange={(e) => setContentForm({ ...contentForm, hashtags: e.target.value })}
               placeholder="#AkariStudios #BrandReel"
+              className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[#9274FF] focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="text-[11px] font-semibold text-[var(--text-secondary)] block mb-1">Media Asset URL (Video or Photo)</label>
+            <input
+              type="text"
+              value={contentForm.media_url}
+              onChange={(e) => setContentForm({ ...contentForm, media_url: e.target.value })}
+              placeholder="e.g. /video.mp4 or Supabase Storage CDN URL"
               className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[#9274FF] focus:outline-none"
             />
           </div>
