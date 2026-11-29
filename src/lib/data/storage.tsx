@@ -34,7 +34,7 @@ import {
 } from './seedData';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 
-const STORAGE_KEY = 'akari_os_v2_app';
+const STORAGE_KEY = 'akari_os_v3_clean';
 
 const initialDefaultState: AkariStoreState = {
   clients: initialClients,
@@ -163,6 +163,10 @@ export function AkariStoreProvider({ children }: { children: React.ReactNode }) 
   const [data, setData] = useState<AkariStoreState>(() => {
     if (typeof window !== 'undefined') {
       try {
+        // Clear any old legacy cache keys with mock financial data
+        localStorage.removeItem('akari_os_v2_app');
+        localStorage.removeItem('akari_os_state');
+
         const cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
           return JSON.parse(cached);

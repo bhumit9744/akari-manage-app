@@ -70,16 +70,16 @@ export function FinanceModule({
   // Form states
   const [invoiceForm, setInvoiceForm] = useState(() => ({
     client_id: clients[0]?.id || '',
-    invoice_number: 'AKARI-2026-105',
-    amount: 150000,
-    issue_date: '2026-11-29',
-    due_date: '2026-12-14',
+    invoice_number: 'AKARI-2026-101',
+    amount: 0,
+    issue_date: new Date().toISOString().split('T')[0],
+    due_date: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
     notes: '',
   }));
 
   const [paymentForm, setPaymentForm] = useState({
     amount: 0,
-    payment_date: '2026-11-29',
+    payment_date: new Date().toISOString().split('T')[0],
     payment_method: 'Bank Transfer' as PaymentMethod,
     reference_number: '',
     notes: '',
@@ -88,8 +88,8 @@ export function FinanceModule({
   const [expenseForm, setExpenseForm] = useState({
     title: '',
     category: 'Production' as ExpenseCategory,
-    amount: 15000,
-    expense_date: '2026-11-29',
+    amount: 0,
+    expense_date: new Date().toISOString().split('T')[0],
     client_id: '',
     payment_method: 'UPI',
     notes: '',
@@ -237,15 +237,10 @@ export function FinanceModule({
             Total Collected (MTD)
           </span>
           <h2 className="font-serif font-black text-3xl tracking-tight text-white mt-1">
-            {formatINR(metrics.totalCollected)}
+            {formatINR(metrics.totalCollected || 0)}
           </h2>
-          <div className="flex items-center gap-1.5 mt-1 text-[11px] font-semibold text-emerald-400 font-mono">
-            <span>•</span>
-            <span>
-              {metrics.totalCollected > 0
-                ? `${((metrics.netProfit / metrics.totalCollected) * 100).toFixed(0)}% Realized Margin`
-                : 'Studio Revenue Stream'}
-            </span>
+          <div className="flex items-center gap-1 mt-1 text-[11px] font-semibold text-neutral-400">
+            <span>0% vs last month</span>
           </div>
         </div>
 
@@ -287,7 +282,7 @@ export function FinanceModule({
               Pending
             </span>
             <span className="text-base font-bold text-[var(--text-primary)] font-mono block mt-0.5">
-              {formatINR(metrics.pendingPayments)}
+              {formatINR(metrics.pendingPayments || 0)}
             </span>
           </div>
         </div>
@@ -300,7 +295,7 @@ export function FinanceModule({
               Total Invoiced
             </span>
             <span className="text-base font-bold text-[var(--text-primary)] font-mono block mt-0.5">
-              {formatINR(metrics.monthlyRevenue)}
+              {formatINR(metrics.monthlyRevenue || 0)}
             </span>
           </div>
         </div>
