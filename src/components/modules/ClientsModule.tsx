@@ -116,15 +116,27 @@ export function ClientsModule({
     }
   }, [autoOpenAdd, onHandledAutoOpen]);
 
+  const activeCount = useMemo(() => clients.filter((c) => c.status === 'Active').length, [clients]);
+  const onHoldCount = useMemo(() => clients.filter((c) => c.status !== 'Active').length, [clients]);
+
   // Filtered clients
   const filteredClients = useMemo(() => {
     return clients.filter((client) => {
       const matchesSearch =
+        searchQuery === '' ||
         client.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         client.business_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        client.contact_person.toLowerCase().includes(searchQuery.toLowerCase());
+        client.contact_person.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (client.category && client.category.toLowerCase().includes(searchQuery.toLowerCase()));
 
-      const matchesStatus = selectedStatus === 'All' || client.status === selectedStatus;
+      const matchesStatus =
+        selectedStatus === 'All'
+          ? true
+          : selectedStatus === 'Active'
+          ? client.status === 'Active'
+          : selectedStatus === 'On Hold'
+          ? client.status !== 'Active'
+          : client.status === selectedStatus;
 
       return matchesSearch && matchesStatus;
     });
@@ -218,71 +230,59 @@ export function ClientsModule({
 
   return (
     <div className="space-y-4 pb-12">
-      {/* 1. Header & Quick Add */}
-      <div className="flex items-center justify-between pt-1">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[var(--accent-primary)] animate-pulse" />
-            <h2 className="text-sm font-mono font-black tracking-widest text-[var(--text-primary)] uppercase">
-              CLIENT ROSTER
-            </h2>
-          </div>
-          <p className="text-xs text-[var(--text-secondary)] font-medium mt-0.5">
-            {clients.length} Retained Brands • Studio Portfolio
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleOpenAdd}
-          className="px-3.5 py-2 rounded-2xl bg-[var(--accent-primary)] text-[#09090B] font-bold text-xs flex items-center gap-1 active:scale-95 transition-transform shadow-md"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Add Client</span>
-        </button>
+      {/* 1. Header (Reference Mockup Screen 2) */}
+      <div className="pt-1">
+        <h1 className="font-serif font-black text-2xl tracking-tight text-[var(--text-primary)]">
+          Clients
+        </h1>
+        <p className="text-xs text-[var(--text-secondary)] font-normal mt-0.5">
+          Manage your studio clients
+        </p>
       </div>
 
-      {/* 2. Search & Filter Bar */}
-      <div className="space-y-2">
-        <div className="relative">
-          <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search brands, contacts, categories..."
-            className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl pl-10 pr-4 py-2.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)] shadow-sm"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        {/* Status Chips */}
-        <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
-          {['All', 'Active', 'Onboarding', 'Paused', 'Inactive'].map((st) => (
-            <button
-              key={st}
-              onClick={() => setSelectedStatus(st)}
-              className={`px-3 py-1.5 rounded-full text-xs font-mono font-bold whitespace-nowrap border transition-all ${
-                selectedStatus === st
-                  ? 'bg-[var(--accent-primary)] text-[#09090B] border-[var(--accent-primary)] shadow-sm'
-                  : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
-              }`}
-            >
-              {st.toUpperCase()}
-            </button>
-          ))}
-        </div>
+      {/* 2. Filter Pills (All / Active / On Hold) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar text-xs">
+        {[
+          { id: 'All', label: `All (${clients.length})` },
+          { id: 'Active', label: `Active (${activeCount})` },
+          { id: 'On Hold', label: `On Hold (${onHoldCount})` },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setSelectedStatus(tab.id)}
+            className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all shadow-sm ${
+              selectedStatus === tab.id
+                ? 'bg-[var(--text-primary)] text-[var(--bg-app)]'
+                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      {/* 3. Clients List (Luxury CRED-style cards) */}
-      <div className="space-y-3">
+      {/* 3. Search Bar */}
+      <div className="relative">
+        <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search clients, categories..."
+          className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl pl-10 pr-4 py-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/60 focus:outline-none focus:border-[var(--text-primary)] transition-colors shadow-sm"
+        />
+        {searchQuery && (
+          <button
+            onClick={() => setSearchQuery('')}
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
+      {/* 4. Clients List (Clean rows matching Reference Image Screen 2) */}
+      <div className="space-y-2.5">
         {filteredClients.length === 0 ? (
           <div className="p-8 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-center">
             <Users className="w-8 h-8 text-[var(--text-secondary)] mx-auto mb-2 opacity-50" />
@@ -291,10 +291,7 @@ export function ClientsModule({
           </div>
         ) : (
           filteredClients.map((client) => {
-            const clientInv = invoices.filter((i) => i.client_id === client.id);
-            const pendingInv = clientInv.filter((i) => i.status !== 'Paid');
-            const totalOutstanding = pendingInv.reduce((sum, i) => sum + i.outstanding_amount, 0);
-
+            const isActive = client.status === 'Active';
             return (
               <div
                 key={client.id}
@@ -302,68 +299,43 @@ export function ClientsModule({
                   setViewingClient(client);
                   setProfileTab('overview');
                 }}
-                className="p-4 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] cursor-pointer transition-all active:scale-[0.99] space-y-3.5 shadow-sm"
+                className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] cursor-pointer transition-all active:scale-[0.99] flex items-center justify-between shadow-sm"
               >
-                {/* Header */}
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="w-11 h-11 rounded-2xl flex items-center justify-center text-lg font-bold border shrink-0 shadow-sm"
-                      style={{
-                        backgroundColor: `${client.brand_color || '#9274FF'}15`,
-                        borderColor: `${client.brand_color || '#9274FF'}40`,
-                      }}
-                    >
-                      {client.brand_logo || client.name.charAt(0)}
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-[var(--text-primary)] leading-tight">
-                        {client.name}
-                      </h3>
-                      <p className="text-[11px] text-[var(--text-secondary)] leading-snug mt-0.5">
-                        {client.business_name}
-                      </p>
-                    </div>
-                  </div>
-                  <span
-                    className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${
-                      client.status === 'Active'
-                        ? 'bg-[var(--color-success)]/15 text-[var(--color-success)] border-[var(--color-success)]/30'
-                        : client.status === 'Onboarding'
-                        ? 'bg-[#5EA2EF]/15 text-[#5EA2EF] border-[#5EA2EF]/30'
-                        : 'bg-[var(--color-warning)]/15 text-[var(--color-warning)] border-[var(--color-warning)]/30'
-                    }`}
+                {/* Left: Avatar & Info */}
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className="w-11 h-11 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 border overflow-hidden shadow-sm"
+                    style={{
+                      backgroundColor: `${client.brand_color || '#1A1A1A'}18`,
+                      borderColor: 'var(--border-subtle)',
+                    }}
                   >
-                    {client.status}
-                  </span>
-                </div>
-
-                {/* Key Metrics Strip */}
-                <div className="grid grid-cols-2 gap-2 text-xs bg-[var(--bg-elevated)] p-3 rounded-2xl border border-[var(--border-subtle)]">
-                  <div>
-                    <span className="text-[10px] text-[var(--text-secondary)] block font-medium">Monthly Retainer</span>
-                    <span className="font-bold text-[var(--text-primary)] font-mono">
-                      {formatINR(client.monthly_retainer)}/mo
-                    </span>
+                    {client.brand_logo && client.brand_logo.startsWith('http') ? (
+                      <img src={client.brand_logo} alt={client.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-[var(--text-primary)] font-serif text-base font-bold">
+                        {client.brand_logo || client.name.charAt(0)}
+                      </span>
+                    )}
                   </div>
-                  <div>
-                    <span className="text-[10px] text-[var(--text-secondary)] block font-medium">Payment Terms</span>
-                    <span className="font-bold text-[var(--accent-primary)] font-mono">
-                      {client.payment_terms}
-                    </span>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold text-[var(--text-primary)] leading-tight truncate">
+                      {client.name}
+                    </h3>
+                    <p className="text-[11px] text-[var(--text-secondary)] leading-snug mt-0.5 truncate">
+                      {client.category || 'Product'} • {client.payment_terms || 'Monthly'}
+                    </p>
                   </div>
                 </div>
 
-                {/* Footer details */}
-                <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)] pt-1 border-t border-[var(--border-subtle)]">
-                  <span>Contact: {client.contact_person}</span>
-                  {totalOutstanding > 0 ? (
-                    <span className="text-[var(--color-danger)] font-mono font-bold">
-                      {formatINR(totalOutstanding)} pending
-                    </span>
-                  ) : (
-                    <span className="text-[var(--color-success)] font-mono font-bold">Account Settled</span>
-                  )}
+                {/* Right: Status Dot + Chevron */}
+                <div className="flex items-center gap-2.5 shrink-0 ml-3">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      isActive ? 'bg-emerald-500 ring-2 ring-emerald-500/20' : 'bg-amber-500 ring-2 ring-amber-500/20'
+                    }`}
+                  />
+                  <ChevronRight className="w-4 h-4 text-[var(--text-secondary)] opacity-50" />
                 </div>
               </div>
             );

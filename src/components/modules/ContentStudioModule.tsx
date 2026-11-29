@@ -18,6 +18,8 @@ import {
   Trash2,
   Sparkles,
   Layers,
+  MoreHorizontal,
+  X,
 } from 'lucide-react';
 import { useAkariStore } from '@/lib/data/storage';
 import { ContentItem, ContentStatus, ContentType, PlatformType } from '@/types/database';
@@ -56,6 +58,7 @@ export function ContentStudioModule({
     deleteContentItem,
   } = useAkariStore();
 
+  const [selectedType, setSelectedType] = useState<string>('All');
   const [selectedStage, setSelectedStage] = useState<string>('All');
   const [selectedClientId, setSelectedClientId] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -131,12 +134,23 @@ export function ContentStudioModule({
         item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
         clientName.includes(searchQuery.toLowerCase());
 
+      const matchesType =
+        selectedType === 'All'
+          ? true
+          : selectedType === 'Reels'
+          ? item.content_type === 'Reel'
+          : selectedType === 'Posts'
+          ? item.content_type === 'Static Post' || item.content_type === 'Carousel'
+          : selectedType === 'Campaigns'
+          ? item.content_type === 'Campaign' || item.content_type === 'Story'
+          : true;
+
       const matchesStage = selectedStage === 'All' || item.status === selectedStage;
       const matchesClient = selectedClientId === 'All' || item.client_id === selectedClientId;
 
-      return matchesSearch && matchesStage && matchesClient;
+      return matchesSearch && matchesType && matchesStage && matchesClient;
     });
-  }, [contentItems, searchQuery, selectedStage, selectedClientId, clients]);
+  }, [contentItems, searchQuery, selectedType, selectedStage, selectedClientId, clients]);
 
   // Stage advancement mapping
   const getNextStage = (current: ContentStatus): ContentStatus | null => {
@@ -207,190 +221,132 @@ export function ContentStudioModule({
   }, [selectedItem, contentItems]);
 
   return (
-    <div className="space-y-4 pb-8">
-      {/* 1. Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-base font-bold text-[var(--text-primary)] tracking-tight">Content Studio</h2>
-          <p className="text-xs text-[var(--text-secondary)]">Reel Pipeline & Production Workflow</p>
-        </div>
-        <button
-          type="button"
-          onClick={handleOpenAdd}
-          className="px-3 py-1.5 rounded-xl bg-[#9274FF] text-[#09090B] font-semibold text-xs flex items-center gap-1 active:scale-95 shadow-md shadow-[#9274FF]/20"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          New Reel
-        </button>
+    <div className="space-y-4 pb-12">
+      {/* 1. Header (Reference Mockup Screen 3) */}
+      <div className="pt-1">
+        <h1 className="font-serif font-black text-2xl tracking-tight text-[var(--text-primary)]">
+          Content
+        </h1>
+        <p className="text-xs text-[var(--text-secondary)] font-normal mt-0.5">
+          Reels, posts and production pipeline
+        </p>
       </div>
 
-      {/* 2. Client & Search Filters */}
-      <div className="space-y-2">
-        <div className="relative">
-          <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search reel title, hooks, clients..."
-            className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl pl-9 pr-3 py-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[#9274FF] focus:outline-none"
-          />
-        </div>
-
-        {/* Client selector pills */}
-        <div className="flex gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
+      {/* 2. Content Type Filter Pills */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar text-xs">
+        {['All', 'Reels', 'Posts', 'Campaigns'].map((tab) => (
           <button
-            onClick={() => setSelectedClientId('All')}
-            className={`px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap border transition-all ${
-              selectedClientId === 'All'
-                ? 'bg-[#9274FF] text-[#09090B] font-bold border-[#9274FF]'
-                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+            key={tab}
+            onClick={() => setSelectedType(tab)}
+            className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all shadow-sm ${
+              selectedType === tab
+                ? 'bg-[var(--text-primary)] text-[var(--bg-app)]'
+                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
             }`}
           >
-            All Clients ({contentItems.length})
+            {tab}
           </button>
-          {clients.map((c) => {
-            const count = contentItems.filter((item) => item.client_id === c.id).length;
-            return (
-              <button
-                key={c.id}
-                onClick={() => setSelectedClientId(c.id)}
-                className={`px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap border transition-all flex items-center gap-1.5 ${
-                  selectedClientId === c.id
-                    ? 'bg-[var(--text-primary)] text-[#09090B] font-bold border-[var(--text-primary)]'
-                    : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
-                }`}
-              >
-                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: c.brand_color }} />
-                <span>{c.name} ({count})</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Workflow Stage Horizontal Chips (Kanban Stage Selector) */}
-        <div className="flex gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
-          <button
-            onClick={() => setSelectedStage('All')}
-            className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap border transition-all ${
-              selectedStage === 'All'
-                ? 'bg-[var(--border-subtle)] text-[var(--text-primary)] border-[#9274FF]'
-                : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
-            }`}
-          >
-            ALL ({contentItems.length})
-          </button>
-          {WORKFLOW_STAGES.map((st) => {
-            const count = contentItems.filter((i) => i.status === st.status).length;
-            return (
-              <button
-                key={st.status}
-                onClick={() => setSelectedStage(st.status)}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap border transition-all flex items-center gap-1.5 ${
-                  selectedStage === st.status
-                    ? 'bg-[var(--border-subtle)] text-[var(--text-primary)] border-[#9274FF]'
-                    : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
-                }`}
-              >
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: st.color }} />
-                <span>{st.label}</span>
-                <span className="text-[9px] opacity-75 font-mono">({count})</span>
-              </button>
-            );
-          })}
-        </div>
+        ))}
       </div>
 
-      {/* 3. Content Pipeline Cards */}
-      <div className="space-y-2.5">
+      {/* 3. Search Bar */}
+      <div className="relative">
+        <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search reels, hooks, clients..."
+          className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl pl-10 pr-4 py-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/60 focus:outline-none focus:border-[var(--text-primary)] transition-colors shadow-sm"
+        />
+        {searchQuery && (
+          <button
+            onClick={() => setSearchQuery('')}
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
+      {/* 4. Content Pipeline Cards (Matching Reference Mockup Screen 3) */}
+      <div className="space-y-3">
         {filteredItems.length === 0 ? (
           <div className="p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-center">
             <Film className="w-8 h-8 text-[var(--text-secondary)] mx-auto mb-2 opacity-50" />
-            <p className="text-xs font-semibold text-[var(--text-primary)]">No content in this stage</p>
-            <p className="text-[11px] text-[var(--text-secondary)] mt-1">Tap &quot;+ New Reel&quot; to start an idea.</p>
+            <p className="text-xs font-semibold text-[var(--text-primary)]">No content found</p>
+            <p className="text-[11px] text-[var(--text-secondary)] mt-1">Tap &quot;+ New Reel&quot; in the header to create one.</p>
           </div>
         ) : (
-          filteredItems.map((item) => {
+          filteredItems.map((item, idx) => {
             const client = getClient(item.client_id);
-            const nextStage = getNextStage(item.status);
-            const stageMeta = WORKFLOW_STAGES.find((s) => s.status === item.status);
+            const mockDurations = ['0:28', '0:18', '0:22', '0:30', '0:15', '0:45'];
+            const duration = mockDurations[idx % mockDurations.length];
 
             return (
               <div
                 key={item.id}
-                className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#383847] transition-all space-y-3"
+                onClick={() => setSelectedItem(item)}
+                className="p-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] cursor-pointer transition-all active:scale-[0.99] flex items-center justify-between shadow-sm gap-3"
               >
-                {/* Header info */}
-                <div
-                  className="flex items-start justify-between cursor-pointer"
-                  onClick={() => setSelectedItem(item)}
-                >
-                  <div className="min-w-0 pr-2">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <span
-                        className="w-2 h-2 rounded-full"
-                        style={{ backgroundColor: client?.brand_color || '#9274FF' }}
-                      />
-                      <span className="text-[11px] font-semibold text-[var(--text-secondary)] truncate">
-                        {client?.name}
-                      </span>
+                {/* Left: Thumbnail with Duration Badge */}
+                <div className="w-24 h-16 rounded-xl overflow-hidden relative shrink-0 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center">
+                  {item.media_url ? (
+                    <img src={item.media_url} alt={item.title} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-neutral-800 to-neutral-900 flex items-center justify-center">
+                      <Film className="w-5 h-5 text-neutral-500" />
                     </div>
-                    <h3 className="text-xs font-bold text-[var(--text-primary)] leading-tight">
-                      {item.title}
-                    </h3>
-                  </div>
-
-                  <span
-                    className="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0"
-                    style={{
-                      backgroundColor: `${stageMeta?.color || '#9274FF'}15`,
-                      borderColor: `${stageMeta?.color || '#9274FF'}40`,
-                      color: stageMeta?.color || '#9274FF',
-                    }}
-                  >
-                    {item.status}
+                  )}
+                  <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-mono font-bold text-white tracking-wider backdrop-blur-xs">
+                    {duration}
                   </span>
                 </div>
 
-                {/* Description snippet */}
-                {item.description && (
-                  <p
-                    className="text-[11px] text-[var(--text-secondary)] line-clamp-2 leading-relaxed cursor-pointer"
-                    onClick={() => setSelectedItem(item)}
-                  >
-                    {item.description}
+                {/* Center: Info & Status */}
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] text-[var(--text-secondary)] font-medium leading-snug truncate">
+                    {client?.name || 'Studio Production'}
                   </p>
-                )}
-
-                {/* Platform & Meta tags */}
-                <div className="flex items-center justify-between text-[10px] text-[var(--text-secondary)] pt-2 border-t border-[var(--border-subtle)]/60">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-[var(--bg-elevated)] text-[#B49AFF] font-medium border border-[var(--border-subtle)]">
-                      {item.content_type}
-                    </span>
-                    <span>{item.platform}</span>
-                    {item.scheduled_date && (
-                      <span className="text-[#35C98A] font-medium">
-                        Slot: {formatDate(item.scheduled_date)}
+                  <h3 className="text-sm font-bold text-[var(--text-primary)] leading-tight truncate mt-0.5">
+                    {item.title}
+                  </h3>
+                  <div className="flex items-center gap-1.5 mt-1.5">
+                    {item.status === 'APPROVED' || item.status === 'POSTED' ? (
+                      <span className="text-[11px] font-bold text-emerald-500 flex items-center gap-1">
+                        <span>✦</span> Ready
+                      </span>
+                    ) : item.status === 'EDITING' ? (
+                      <span className="text-[11px] font-bold text-purple-400 flex items-center gap-1">
+                        <span>•</span> Editing
+                      </span>
+                    ) : item.status === 'REVIEW' || item.status === 'Revision Required' ? (
+                      <span className="text-[11px] font-bold text-amber-500 flex items-center gap-1">
+                        <span>•</span> Review
+                      </span>
+                    ) : item.status === 'SCHEDULED' ? (
+                      <span className="text-[11px] font-bold text-sky-400 flex items-center gap-1">
+                        <span>✦</span> Scheduled
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-bold text-[var(--text-secondary)] flex items-center gap-1">
+                        <span>•</span> {item.status}
                       </span>
                     )}
                   </div>
-
-                  {/* Stage Advancement Button */}
-                  {nextStage && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleAdvanceStage(item);
-                      }}
-                      className="px-2.5 py-1 rounded-lg bg-[#9274FF]/20 text-[#B49AFF] hover:bg-[#9274FF]/30 border border-[#9274FF]/40 font-semibold text-[10px] flex items-center gap-1 active:scale-95 transition-all"
-                    >
-                      <span>Move to {nextStage}</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                  )}
                 </div>
+
+                {/* Right: Three Dots Action */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedItem(item);
+                  }}
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors shrink-0"
+                >
+                  <MoreHorizontal className="w-4 h-4" />
+                </button>
               </div>
             );
           })

@@ -158,23 +158,31 @@ function AkariAppLayout() {
   };
 
   return (
-    <div className="w-full max-w-[480px] min-h-screen relative flex flex-col bg-[var(--bg-app)] border-x border-[var(--border-subtle)]/30 shadow-2xl transition-colors duration-200">
+    <div className="w-full max-w-[480px] h-[100dvh] max-h-[100dvh] relative flex flex-col bg-[var(--bg-app)] border-x border-[var(--border-subtle)]/30 shadow-2xl overflow-hidden transition-colors duration-200">
       {/* Intro splash screen on request */}
       {isPlayingIntro && <IntroSplashScreen onComplete={() => setIsPlayingIntro(false)} />}
 
       {/* PWA offline & mobile install prompt */}
       <PWAInstallPrompt />
 
-      {/* Top Mobile Bar */}
-      <MobileHeader
-        title={getHeaderTitle()}
-        subtitle={getHeaderSubtitle()}
-        onOpenNotifications={() => setIsNotificationsOpen(true)}
-        onOpenQuickAdd={() => setIsQuickAddOpen(true)}
-      />
+      {/* Top Mobile Bar - Fixed, shrink-0 */}
+      <div className="shrink-0 z-30">
+        <MobileHeader
+          currentModule={currentModule}
+          title={getHeaderTitle()}
+          subtitle={getHeaderSubtitle()}
+          onOpenNotifications={() => setIsNotificationsOpen(true)}
+          onOpenQuickAdd={() => setIsQuickAddOpen(true)}
+          onOpenSearch={() => {
+            const searchInput = document.querySelector('input[type="text"]') as HTMLInputElement | null;
+            if (searchInput) searchInput.focus();
+          }}
+          onPlayIntro={() => setIsPlayingIntro(true)}
+        />
+      </div>
 
-      {/* Main Content Area */}
-      <main className="flex-1 px-4 pt-3 pb-24 overflow-y-auto overscroll-contain">
+      {/* Main Content Area - Dedicated Scrollable Region with native momentum touch */}
+      <main id="main-scroll-container" className="flex-1 scrollable-content px-4 pt-3 pb-32">
         <Routes>
           <Route
             path="/"
