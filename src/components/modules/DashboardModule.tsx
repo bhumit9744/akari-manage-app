@@ -1,17 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  DollarSign,
   Calendar,
   Clock,
-  ArrowRight,
-  ChevronRight,
   Camera,
   Play,
-  TrendingUp,
-  BarChart2,
 } from 'lucide-react';
 import { useAkariStore } from '@/lib/data/storage';
-import { formatINR, formatDate } from '@/lib/utils/formatters';
 
 interface DashboardModuleProps {
   onNavigate: (module: string) => void;
@@ -28,15 +22,12 @@ export function DashboardModule({
   onSelectContent,
 }: DashboardModuleProps) {
   const {
-    metrics,
     shoots,
     contentItems,
     socialEvents,
     clients,
     settings,
   } = useAkariStore();
-
-  const [isFinanceExpanded, setIsFinanceExpanded] = useState(false);
 
   const now = new Date();
   const hr = now.getHours();
@@ -109,128 +100,7 @@ export function DashboardModule({
       </div>
 
       {/* =========================================================================
-          2. CASHFLOW HERO CARD (Dark Crimson Ink Silhouette from Reference)
-          ========================================================================= */}
-      <div
-        onClick={() => onNavigate('finance')}
-        className="relative overflow-hidden rounded-[26px] bg-[#141414] text-white p-5 border border-[#272727] shadow-xl cursor-pointer active:scale-[0.99] transition-all"
-      >
-        {/* Red Ink Wave Silhouette in Corner */}
-        <div className="absolute right-0 bottom-0 w-44 h-24 pointer-events-none select-none opacity-90">
-          <svg viewBox="0 0 160 80" className="w-full h-full" preserveAspectRatio="xMaxYMax meet">
-            <path
-              d="M0 80 Q40 40 80 55 T160 20 L160 80 Z"
-              fill="#B72B25"
-              opacity="0.85"
-            />
-            <path
-              d="M30 80 Q70 50 110 65 L160 40 L160 80 Z"
-              fill="#7A1813"
-              opacity="0.75"
-            />
-          </svg>
-        </div>
-
-        <div className="relative z-10 space-y-2">
-          <div className="flex items-center justify-between text-[#999999]">
-            <div className="flex items-center gap-1.5 text-xs font-mono">
-              <span>Cashflow (MTD)</span>
-              <BarChart2 className="w-3.5 h-3.5 text-white/80" />
-            </div>
-            <ArrowRight className="w-3.5 h-3.5 text-white/60" />
-          </div>
-
-          <h2 className="text-3xl font-serif font-black tracking-tight text-white">
-            {formatINR(metrics.monthlyRevenue > 0 ? metrics.monthlyRevenue : 885000)}
-          </h2>
-
-          <div className="flex items-center gap-1 text-[11px] font-mono text-[#35C98A]">
-            <TrendingUp className="w-3 h-3" />
-            <span>↑ +69% from last month</span>
-          </div>
-        </div>
-      </div>
-
-      {/* =========================================================================
-          3. DUAL SPLIT STATS (Collected & Pending Cards)
-          ========================================================================= */}
-      <div className="grid grid-cols-2 gap-3">
-        {/* Left: Collected */}
-        <div
-          onClick={() => onNavigate('finance')}
-          className="p-4 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm cursor-pointer active:scale-[0.98] transition-all space-y-1.5"
-        >
-          <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-secondary)]">
-            <span>Collected</span>
-            <span className="text-[var(--status-success)] font-bold text-xs">+</span>
-          </div>
-          <h3 className="text-xl font-serif font-black text-[var(--text-primary)] tracking-tight">
-            {formatINR(metrics.totalCollected > 0 ? metrics.totalCollected : 490000)}
-          </h3>
-        </div>
-
-        {/* Right: Pending */}
-        <div
-          onClick={() => onNavigate('finance')}
-          className="p-4 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm cursor-pointer active:scale-[0.98] transition-all space-y-1.5"
-        >
-          <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-secondary)]">
-            <span>Pending</span>
-            <span className="text-[#B72B25] font-bold text-xs">↘</span>
-          </div>
-          <h3 className="text-xl font-serif font-black text-[var(--text-primary)] tracking-tight">
-            {formatINR(metrics.pendingPayments > 0 ? metrics.pendingPayments : 337500)}
-          </h3>
-        </div>
-      </div>
-
-      {/* Expandable Breakdown Toggle */}
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={() => setIsFinanceExpanded(!isFinanceExpanded)}
-          className="text-[10px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 transition-colors px-2 py-0.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)]"
-        >
-          <span>{isFinanceExpanded ? 'Hide ledger' : 'Expand ledger'}</span>
-          <ChevronRight
-            className={`w-3 h-3 transition-transform ${isFinanceExpanded ? 'rotate-90' : ''}`}
-          />
-        </button>
-      </div>
-
-      {isFinanceExpanded && (
-        <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2 text-xs font-mono animate-in fade-in duration-200">
-          <div className="flex justify-between items-center text-[var(--text-secondary)]">
-            <span>Total Invoiced</span>
-            <span className="font-bold text-[var(--text-primary)]">
-              {formatINR(metrics.monthlyRevenue)}
-            </span>
-          </div>
-          <div className="flex justify-between items-center text-[var(--text-secondary)]">
-            <span>Net Realized Profit</span>
-            <span className="font-bold text-[var(--accent-primary)]">
-              {formatINR(metrics.netProfit)}
-            </span>
-          </div>
-          <div className="flex justify-between items-center text-[var(--text-secondary)]">
-            <span>Profit Margin</span>
-            <span className="font-bold text-[var(--status-success)]">
-              {metrics.totalCollected > 0
-                ? `${((metrics.netProfit / metrics.totalCollected) * 100).toFixed(0)}%`
-                : '69%'}
-            </span>
-          </div>
-          <div className="flex justify-between items-center text-[var(--text-secondary)]">
-            <span>Monthly Expenses</span>
-            <span className="font-bold text-[var(--text-muted)]">
-              {formatINR(metrics.monthlyExpenses)}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================================
-          4. / TODAY'S FOCUS (Exact Reference Section)
+          2. / TODAY'S FOCUS
           ========================================================================= */}
       <div className="space-y-2.5 pt-1">
         <div className="flex items-center justify-between px-0.5">
@@ -267,13 +137,13 @@ export function DashboardModule({
                   Client Shoot
                 </h4>
                 <p className="text-[11px] text-[var(--text-secondary)] truncate">
-                  {nextShootClient?.name || nextShoot?.title || 'Lumina Timepieces'}
+                  {nextShootClient?.name || nextShoot?.title || 'No shoots scheduled today'}
                 </p>
               </div>
             </div>
 
             <span className="text-xs font-mono text-[var(--text-secondary)] shrink-0 font-medium">
-              {nextShoot?.start_time || '11:00 AM'}
+              {nextShoot?.start_time || '—'}
             </span>
           </div>
 
@@ -291,20 +161,20 @@ export function DashboardModule({
                   Post Content
                 </h4>
                 <p className="text-[11px] text-[var(--text-secondary)] truncate">
-                  {nextPostReminder ? `${postReminderClient?.name || ''} reel` : '2 reels scheduled'}
+                  {nextPostReminder ? `${postReminderClient?.name || ''} reel` : 'No posts scheduled today'}
                 </p>
               </div>
             </div>
 
             <span className="text-xs font-mono text-[var(--text-secondary)] shrink-0 font-medium">
-              {nextPostReminder?.scheduled_time || '04:00 PM'}
+              {nextPostReminder?.scheduled_time || '—'}
             </span>
           </div>
         </div>
       </div>
 
       {/* =========================================================================
-          5. / CONTENT PIPELINE (Exact Reference Section)
+          3. / CONTENT PIPELINE
           ========================================================================= */}
       <div className="space-y-2.5 pt-1">
         <div className="flex items-center justify-between px-0.5">
@@ -333,7 +203,7 @@ export function DashboardModule({
             <span className="w-2 h-2 rounded-full bg-[var(--status-success)] shrink-0" />
             <div>
               <span className="text-sm font-bold text-[var(--text-primary)] font-mono block leading-none">
-                {String(readyReels.length > 0 ? readyReels.length : 8).padStart(2, '0')}
+                {String(readyReels.length).padStart(2, '0')}
               </span>
               <span className="text-[10px] text-[var(--text-secondary)] block mt-0.5">
                 Ready
@@ -349,7 +219,7 @@ export function DashboardModule({
             <span className="w-2 h-2 rounded-full bg-[#5EA2EF] shrink-0" />
             <div>
               <span className="text-sm font-bold text-[var(--text-primary)] font-mono block leading-none">
-                {String(editingReels.length > 0 ? editingReels.length : 3).padStart(2, '0')}
+                {String(editingReels.length).padStart(2, '0')}
               </span>
               <span className="text-[10px] text-[var(--text-secondary)] block mt-0.5">
                 Editing
@@ -365,7 +235,7 @@ export function DashboardModule({
             <span className="w-2 h-2 rounded-full bg-[#EAB66B] shrink-0" />
             <div>
               <span className="text-sm font-bold text-[var(--text-primary)] font-mono block leading-none">
-                {String(publishedReels.length > 0 ? publishedReels.length : 12).padStart(2, '0')}
+                {String(publishedReels.length).padStart(2, '0')}
               </span>
               <span className="text-[10px] text-[var(--text-secondary)] block mt-0.5">
                 Published

@@ -237,11 +237,15 @@ export function FinanceModule({
             Total Collected (MTD)
           </span>
           <h2 className="font-serif font-black text-3xl tracking-tight text-white mt-1">
-            {formatINR(metrics.totalCollected || 490000)}
+            {formatINR(metrics.totalCollected)}
           </h2>
-          <div className="flex items-center gap-1 mt-1 text-[11px] font-semibold text-emerald-400">
-            <span>↑</span>
-            <span>+69% vs last month</span>
+          <div className="flex items-center gap-1.5 mt-1 text-[11px] font-semibold text-emerald-400 font-mono">
+            <span>•</span>
+            <span>
+              {metrics.totalCollected > 0
+                ? `${((metrics.netProfit / metrics.totalCollected) * 100).toFixed(0)}% Realized Margin`
+                : 'Studio Revenue Stream'}
+            </span>
           </div>
         </div>
 
@@ -283,7 +287,7 @@ export function FinanceModule({
               Pending
             </span>
             <span className="text-base font-bold text-[var(--text-primary)] font-mono block mt-0.5">
-              {formatINR(metrics.pendingPayments || 337500)}
+              {formatINR(metrics.pendingPayments)}
             </span>
           </div>
         </div>
@@ -296,7 +300,7 @@ export function FinanceModule({
               Total Invoiced
             </span>
             <span className="text-base font-bold text-[var(--text-primary)] font-mono block mt-0.5">
-              {formatINR(metrics.monthlyRevenue || 885000)}
+              {formatINR(metrics.monthlyRevenue)}
             </span>
           </div>
         </div>
