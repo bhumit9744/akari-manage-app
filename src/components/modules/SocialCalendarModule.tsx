@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import FullCalendar from '@fullcalendar/react';
+import dayGridPlugin from '@fullcalendar/react/daygrid';
+import timeGridPlugin from '@fullcalendar/react/timegrid';
+import interactionPlugin from '@fullcalendar/react/interaction';
 import {
   Calendar as CalendarIcon,
   Plus,
@@ -41,7 +45,7 @@ export function SocialCalendarModule({
   } = useAkariStore();
 
   const [currentDate, setCurrentDate] = useState(() => new Date());
-  const [calendarView, setCalendarView] = useState<'month' | 'agenda'>('month');
+  const [calendarView, setCalendarView] = useState<'month' | 'full' | 'agenda'>('month');
   const [selectedDateStr, setSelectedDateStr] = useState<string>(() => new Date().toISOString().split('T')[0]);
   const [selectedClientId, setSelectedClientId] = useState<string>('All');
 
@@ -100,6 +104,22 @@ export function SocialCalendarModule({
   const dayEvents = useMemo(() => {
     return filteredEvents.filter((ev) => ev.scheduled_date === selectedDateStr);
   }, [filteredEvents, selectedDateStr]);
+
+  // FullCalendar Events Mapping
+  const fullCalendarEvents = useMemo(() => {
+    return filteredEvents.map((ev) => {
+      const client = getClient(ev.client_id);
+      return {
+        id: ev.id,
+        title: `${client?.name ? client.name + ': ' : ''}${ev.title}`,
+        date: ev.scheduled_date,
+        backgroundColor: ev.status === 'Posted' ? '#35C98A' : client?.brand_color || '#B72B25',
+        borderColor: 'transparent',
+        textColor: '#FFFFFF',
+        extendedProps: ev,
+      };
+    });
+  }, [filteredEvents, clients]);
 
   // Month Grid Calculations
   const monthData = useMemo(() => {
@@ -227,26 +247,62 @@ export function SocialCalendarModule({
         <button
           type="button"
           onClick={() => setCalendarView('month')}
-          className={`flex-1 py-2 rounded-xl font-bold transition-all ${
+          className={`flex-1 py-1.5 rounded-xl font-bold transition-all ${
             calendarView === 'month'
               ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-sm border border-[var(--border-subtle)]'
               : 'text-[var(--text-secondary)]'
           }`}
         >
-          MONTH GRID
+          DOT GRID
+        </button>
+        <button
+          type="button"
+          onClick={() => setCalendarView('full')}
+          className={`flex-1 py-1.5 rounded-xl font-bold transition-all ${
+            calendarView === 'full'
+              ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-sm border border-[var(--border-subtle)]'
+              : 'text-[var(--text-secondary)]'
+          }`}
+        >
+          FULL CALENDAR
         </button>
         <button
           type="button"
           onClick={() => setCalendarView('agenda')}
-          className={`flex-1 py-2 rounded-xl font-bold transition-all ${
+          className={`flex-1 py-1.5 rounded-xl font-bold transition-all ${
             calendarView === 'agenda'
               ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-sm border border-[var(--border-subtle)]'
               : 'text-[var(--text-secondary)]'
           }`}
         >
-          AGENDA FEED
+          AGENDA
         </button>
       </div>
+
+      {/* FullCalendar Interactive View */}
+      {calendarView === 'full' && (
+        <div className="p-3.5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] overflow-hidden shadow-sm text-xs">
+          <FullCalendar
+            plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+            initialView="dayGridMonth"
+            headerToolbar={{
+              left: 'prev,next',
+              center: 'title',
+              right: 'today',
+            }}
+            height="auto"
+            events={fullCalendarEvents}
+            dateClick={(info) => {
+              setSelectedDateStr(info.dateStr);
+              handleOpenAddOnDate(info.dateStr);
+            }}
+            eventClick={(info) => {
+              const raw = info.event.extendedProps as SocialCalendarEvent;
+              setSelectedEvent(raw);
+            }}
+          />
+        </div>
+      )}
 
       {/* 4. Month View (Nothing-phone dot matrix calendar style) */}
       {calendarView === 'month' && (

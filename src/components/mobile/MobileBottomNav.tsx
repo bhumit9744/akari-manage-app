@@ -8,18 +8,21 @@ import { useTheme } from '@/context/ThemeContext';
 export type MainNavTab = 'home' | 'clients' | 'calendar' | 'content' | 'more';
 
 interface MobileBottomNavProps {
-  currentTab: string;
+  currentTab?: string;
+  activeTab?: string;
   onSelectTab: (tab: MainNavTab) => void;
-  onOpenMore: () => void;
+  onOpenMore?: () => void;
   isMoreOpen?: boolean;
 }
 
 export function MobileBottomNav({
   currentTab,
+  activeTab,
   onSelectTab,
   onOpenMore,
   isMoreOpen,
 }: MobileBottomNavProps) {
+  const effectiveTab = activeTab || currentTab || 'home';
   const { theme } = useTheme();
 
   const navItems = [
@@ -40,7 +43,8 @@ export function MobileBottomNav({
     }
 
     if (id === 'more') {
-      onOpenMore();
+      if (onOpenMore) onOpenMore();
+      else onSelectTab('more');
     } else {
       onSelectTab(id);
     }
@@ -56,8 +60,8 @@ export function MobileBottomNav({
           const Icon = item.icon;
           const isActive =
             item.id === 'more'
-              ? isMoreOpen || ['finance', 'shoots', 'buffer', 'tasks', 'analytics', 'settings'].includes(currentTab)
-              : currentTab === item.id && !isMoreOpen;
+              ? isMoreOpen || ['finance', 'shoots', 'buffer', 'tasks', 'analytics', 'settings'].includes(effectiveTab)
+              : effectiveTab === item.id && !isMoreOpen;
 
           return (
             <button

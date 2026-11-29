@@ -1,34 +1,34 @@
 @import "tailwindcss";
 
 /* ==============================================================================
-   AKARI OS — BOLD MINIMALIST MONOCHROME DESIGN SYSTEM
-   Elite Creative Studio Product Aesthetic
+   AKARI OS 3.0 — QUIET LUXURY MONOCHROME DESIGN SYSTEM
+   Bespoke Smartphone Creative Studio Operating System
    ============================================================================== */
 
 :root, [data-theme="dark"] {
-  /* DARK THEME (Monochrome Studio) */
-  --bg-app: #080808;
+  /* DARK THEME (Quiet Luxury Monochrome Studio) */
+  --bg-app: #090909;
   --bg-surface: #141414;
   --bg-elevated: #1C1C1C;
-  --bg-subtle: #101010;
+  --bg-subtle: #111111;
   --text-primary: #F5F5F5;
-  --text-secondary: #929292;
-  --text-muted: #555555;
+  --text-secondary: #999999;
+  --text-muted: #666666;
   
   --brand-red: #B72B25;
   --accent-primary: #9274D8;
   --accent-secondary: #B49AFF;
   
-  --border-subtle: #272727;
-  --border-strong: #333333;
+  --border-subtle: #292929;
+  --border-strong: #383838;
   
   --status-success: #35C98A;
   --status-warning: #EAB66B;
   --status-danger: #F07878;
   --status-info: #5EA2EF;
 
-  --glass-bg: rgba(14, 14, 14, 0.92);
-  --glass-border: rgba(255, 255, 255, 0.07);
+  --glass-bg: rgba(20, 20, 20, 0.95);
+  --glass-border: rgba(255, 255, 255, 0.08);
   --card-shadow: none;
 }
 
@@ -36,9 +36,9 @@
   /* LIGHT THEME (Warm Architectural Minimalist Paper) */
   --bg-app: #F5F3EE;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #ECE8E0;
+  --bg-elevated: #EBE8E1;
   --bg-subtle: #FAF8F5;
-  --text-primary: #111111;
+  --text-primary: #171717;
   --text-secondary: #777777;
   --text-muted: #999999;
   
@@ -46,15 +46,15 @@
   --accent-primary: #9274D8;
   --accent-secondary: #7952CD;
   
-  --border-subtle: #E7E4DD;
-  --border-strong: #D5D1C7;
+  --border-subtle: #E5E1D9;
+  --border-strong: #D5D0C6;
   
   --status-success: #1E8E5A;
   --status-warning: #C7861F;
   --status-danger: #D33D3D;
   --status-info: #2B73C4;
 
-  --glass-bg: rgba(255, 255, 255, 0.94);
+  --glass-bg: rgba(255, 255, 255, 0.96);
   --glass-border: rgba(0, 0, 0, 0.08);
   --card-shadow: 0 4px 20px -8px rgba(0, 0, 0, 0.05);
 }
@@ -70,7 +70,7 @@ html, body {
   min-height: 100%;
   margin: 0;
   padding: 0;
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -132,7 +132,11 @@ input, textarea, [contenteditable="true"] {
 
 /* Editorial Serif & Numeric Figures */
 .font-serif {
-  font-family: var(--font-serif), "Playfair Display", Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
 }
 
 .font-tabular {
