@@ -1,26 +1,158 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ==============================================================================
+   AKARI OS — BOLD MINIMALIST MONOCHROME DESIGN SYSTEM
+   Elite Creative Studio Product Aesthetic
+   ============================================================================== */
+
+:root, [data-theme="dark"] {
+  /* DARK THEME (Monochrome Studio) */
+  --bg-app: #080808;
+  --bg-surface: #141414;
+  --bg-elevated: #1C1C1C;
+  --bg-subtle: #101010;
+  --text-primary: #F5F5F5;
+  --text-secondary: #929292;
+  --text-muted: #555555;
+  
+  --brand-red: #B72B25;
+  --accent-primary: #9274D8;
+  --accent-secondary: #B49AFF;
+  
+  --border-subtle: #272727;
+  --border-strong: #333333;
+  
+  --status-success: #35C98A;
+  --status-warning: #EAB66B;
+  --status-danger: #F07878;
+  --status-info: #5EA2EF;
+
+  --glass-bg: rgba(14, 14, 14, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --card-shadow: none;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-theme="light"], .light {
+  /* LIGHT THEME (Warm Architectural Minimalist Paper) */
+  --bg-app: #F5F3EE;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #ECE8E0;
+  --bg-subtle: #FAF8F5;
+  --text-primary: #111111;
+  --text-secondary: #777777;
+  --text-muted: #999999;
+  
+  --brand-red: #B72B25;
+  --accent-primary: #9274D8;
+  --accent-secondary: #7952CD;
+  
+  --border-subtle: #E7E4DD;
+  --border-strong: #D5D1C7;
+  
+  --status-success: #1E8E5A;
+  --status-warning: #C7861F;
+  --status-danger: #D33D3D;
+  --status-info: #2B73C4;
+
+  --glass-bg: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --card-shadow: 0 4px 20px -8px rgba(0, 0, 0, 0.05);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+html, body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s ease;
+}
+
+/* Allow text selection in form controls */
+input, textarea, [contenteditable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Sleek minimalist scrollbar */
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 9999px;
+}
+
+/* Restrained Minimalist Surface Materials */
+.akari-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.akari-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.akari-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+}
+
+/* Hairline dividers for clean non-boxed layout */
+.hairline-b {
+  border-bottom: 1px solid var(--border-subtle);
+}
+.hairline-t {
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Micro-interaction touch scale */
+.btn-press {
+  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.12s ease;
+}
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+/* Editorial Serif & Numeric Figures */
+.font-serif {
+  font-family: var(--font-serif), "Playfair Display", Georgia, serif;
+}
+
+.font-tabular {
+  font-feature-settings: "tnum" 1, "cv01" 1, "ss01" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Crimson Calligraphy Underline Accent */
+.akari-brush {
+  position: relative;
+  display: inline-block;
+}
+.akari-brush::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 4px;
+  background: var(--brand-red);
+  border-radius: 9999px;
+  opacity: 0.9;
 }

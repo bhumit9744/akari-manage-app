@@ -1,69 +1,227 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import React, { useState, Suspense } from 'react';
+import { MobileHeader } from '@/components/mobile/MobileHeader';
+import { MobileBottomNav, MainNavTab } from '@/components/mobile/MobileBottomNav';
+import { MobileMoreSheet } from '@/components/mobile/MobileMoreSheet';
+import { QuickAddSheet } from '@/components/mobile/QuickAddSheet';
+import { NotificationSheet } from '@/components/mobile/NotificationSheet';
+import { PWAInstallPrompt } from '@/components/pwa/PWAInstallPrompt';
+import { IntroSplashScreen } from '@/components/mobile/IntroSplashScreen';
+
+// Module Components
+import { DashboardModule } from '@/components/modules/DashboardModule';
+import { ClientsModule } from '@/components/modules/ClientsModule';
+import { SocialCalendarModule } from '@/components/modules/SocialCalendarModule';
+import { ContentStudioModule } from '@/components/modules/ContentStudioModule';
+import { FinanceModule } from '@/components/modules/FinanceModule';
+import { ShootModule } from '@/components/modules/ShootModule';
+import { ReelBufferModule } from '@/components/modules/ReelBufferModule';
+import { TasksModule } from '@/components/modules/TasksModule';
+import { AnalyticsModule } from '@/components/modules/AnalyticsModule';
+import { SettingsModule } from '@/components/modules/SettingsModule';
+
+function AkariAppContent() {
+  const [currentModule, setCurrentModule] = useState<string>('home');
+  const [isMoreSheetOpen, setIsMoreSheetOpen] = useState(false);
+  const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isPlayingIntro, setIsPlayingIntro] = useState(false);
+
+  // Deep linking between modules (e.g. tap shoot in dashboard -> open ShootModule with that shoot)
+  const [activeShootId, setActiveShootId] = useState<string | undefined>();
+  const [activeContentId, setActiveContentId] = useState<string | undefined>();
+
+  const handleSelectBottomTab = (tab: MainNavTab) => {
+    setCurrentModule(tab);
+  };
+
+  const handleNavigate = (module: string) => {
+    setCurrentModule(module);
+  };
+
+  const handleSelectShoot = (shootId: string) => {
+    setActiveShootId(shootId);
+    setCurrentModule('shoots');
+  };
+
+  const handleSelectContent = (contentId: string) => {
+    setActiveContentId(contentId);
+    setCurrentModule('content');
+  };
+
+  const handleQuickAddAction = (action: 'client' | 'shoot' | 'content' | 'invoice' | 'task') => {
+    if (action === 'client') setCurrentModule('clients');
+    else if (action === 'shoot') setCurrentModule('shoots');
+    else if (action === 'content') setCurrentModule('content');
+    else if (action === 'invoice') setCurrentModule('finance');
+    else if (action === 'task') setCurrentModule('tasks');
+  };
+
+  // Module Titles for Header
+  const getHeaderTitle = () => {
+    switch (currentModule) {
+      case 'home':
+        return 'AKARI OS';
+      case 'clients':
+        return 'CLIENTS';
+      case 'calendar':
+        return 'CALENDAR';
+      case 'content':
+        return 'STUDIO';
+      case 'finance':
+        return 'FINANCE';
+      case 'shoots':
+        return 'SHOOTS';
+      case 'buffer':
+        return 'REEL BUFFER';
+      case 'tasks':
+        return 'TASKS';
+      case 'analytics':
+        return 'ANALYTICS';
+      case 'settings':
+        return 'SETTINGS';
+      default:
+        return 'AKARI OS';
+    }
+  };
+
+  const getHeaderSubtitle = () => {
+    switch (currentModule) {
+      case 'home':
+        return 'Akari Studios • Founder Edition';
+      case 'clients':
+        return 'Brand Accounts & Retainers';
+      case 'calendar':
+        return 'Social Publishing Timeline';
+      case 'content':
+        return 'Reel Pipeline & Review Board';
+      case 'finance':
+        return 'Invoices, Cashflow & Profit';
+      case 'shoots':
+        return 'Production & Gear Checklists';
+      case 'buffer':
+        return 'Unscheduled Reel Health';
+      case 'tasks':
+        return 'Action Items & Deadlines';
+      case 'analytics':
+        return 'Production Velocity & Revenue';
+      case 'settings':
+        return 'Database, Profile & Backup';
+      default:
+        return 'Founder Edition';
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="relative w-full max-w-[480px] min-h-screen bg-[var(--bg-app)] border-x border-[var(--border-subtle)] flex flex-col shadow-2xl transition-colors">
+      {/* Intro Animation Splash Screen - Only mounted when explicitly requested */}
+      {isPlayingIntro && (
+        <IntroSplashScreen
+          onComplete={() => setIsPlayingIntro(false)}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      )}
+
+      {/* PWA Install Banner */}
+      <PWAInstallPrompt />
+
+      {/* Compact Top Header */}
+      <MobileHeader
+        title={getHeaderTitle()}
+        subtitle={getHeaderSubtitle()}
+        onOpenQuickAdd={() => setIsQuickAddOpen(true)}
+        onOpenNotifications={() => setIsNotificationsOpen(true)}
+        onPlayIntro={() => setIsPlayingIntro(true)}
+      />
+
+      {/* Scrollable Main Module Content */}
+      <main className="flex-1 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+76px)] overflow-y-auto overscroll-contain">
+        {currentModule === 'home' && (
+          <DashboardModule
+            onNavigate={handleNavigate}
+            onOpenQuickAdd={handleQuickAddAction}
+          />
+        )}
+
+        {currentModule === 'clients' && (
+          <ClientsModule
+            onSelectShoot={handleSelectShoot}
+            onSelectContent={handleSelectContent}
+          />
+        )}
+
+        {currentModule === 'calendar' && (
+          <SocialCalendarModule onSelectContent={handleSelectContent} />
+        )}
+
+        {currentModule === 'content' && (
+          <ContentStudioModule initialContentId={activeContentId} />
+        )}
+
+        {currentModule === 'finance' && <FinanceModule />}
+
+        {currentModule === 'shoots' && (
+          <ShootModule initialShootId={activeShootId} />
+        )}
+
+        {currentModule === 'buffer' && (
+          <ReelBufferModule
+            onNavigateToContent={() => setCurrentModule('content')}
+            onNavigateToShoot={() => setCurrentModule('shoots')}
+          />
+        )}
+
+        {currentModule === 'tasks' && <TasksModule />}
+
+        {currentModule === 'analytics' && <AnalyticsModule />}
+
+        {currentModule === 'settings' && (
+          <SettingsModule onPlayIntro={() => setIsPlayingIntro(true)} />
+        )}
       </main>
+
+      {/* Fixed Mobile Bottom Navigation */}
+      <MobileBottomNav
+        currentTab={currentModule}
+        onSelectTab={handleSelectBottomTab}
+        onOpenMore={() => setIsMoreSheetOpen(true)}
+        isMoreOpen={isMoreSheetOpen}
+      />
+
+      {/* Bottom Sheets */}
+      <MobileMoreSheet
+        isOpen={isMoreSheetOpen}
+        onClose={() => setIsMoreSheetOpen(false)}
+        onNavigate={handleNavigate}
+        currentModule={currentModule}
+      />
+
+      <QuickAddSheet
+        isOpen={isQuickAddOpen}
+        onClose={() => setIsQuickAddOpen(false)}
+        onSelectAction={handleQuickAddAction}
+      />
+
+      <NotificationSheet
+        isOpen={isNotificationsOpen}
+        onClose={() => setIsNotificationsOpen(false)}
+        onNavigate={handleNavigate}
+      />
     </div>
   );
 }
+
+export default function AkariMobileApp() {
+  return (
+    <div className="min-h-screen bg-[#050507] flex justify-center text-[#F5F3FA] selection:bg-[#9274FF]/30">
+      <Suspense fallback={
+        <div className="w-full max-w-[480px] min-h-screen bg-[#09090B] flex items-center justify-center text-xs text-[#92909F]">
+          Loading Akari OS...
+        </div>
+      }>
+        <AkariAppContent />
+      </Suspense>
+    </div>
+  );
+}
+

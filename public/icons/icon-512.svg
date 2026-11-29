@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="128" fill="#09090B"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#101014" stroke="#262630" stroke-width="8"/>
+  <defs>
+    <linearGradient id="akariGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9274FF"/>
+      <stop offset="100%" stop-color="#6342E0"/>
+    </linearGradient>
+  </defs>
+  <path d="M256 90 L390 390 L320 390 L256 240 L192 390 L122 390 Z" fill="url(#akariGrad)" />
+  <circle cx="256" cy="180" r="32" fill="#F5F3FA" />
+</svg>
